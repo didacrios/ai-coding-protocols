@@ -23,6 +23,53 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and a `%% assumed: <reason>` marker so every inferred node or edge can be
   grepped and argued with.
 
+### Changed
+
+- `skills/documentation/SKILL.md` — rewritten as **2.0.0**. The concept list
+  became a seven-step process, each step closed by a `Done when:` line, plus a
+  generic intent → type → home placement matrix that defers to the project's
+  own map (the hardcoded `/docs/` is gone), a doc-sync sweep, a
+  cross-reference step, an anti-pattern table, and a required verification
+  report (`Checked: … / Not run: …`). Major version because sections moved and
+  the activation description changed.
+- `catalog/agents/technical-writer.md` — loads
+  `.agents/skills/documentation/SKILL.md` first and points at it instead of
+  restating the process; placement discovery, doc-sync, and index upkeep added
+  to the hard rules. `catalog/commands/docs.yaml` re-describes `/docs` as
+  write/update/sync/audit. Decision recorded in
+  [`.agents/adr/0004-documentation-skill-carries-the-process.md`](.agents/adr/0004-documentation-skill-carries-the-process.md).
+- `skills/documentation/agents/technical-writer.md` — new, and the skill goes to
+  **2.1.0**. The contract now travels with the skill, so
+  `npx skills add … --skill documentation` no longer installs a process with
+  nothing to enforce it: `SKILL.md` gains a *Who executes this* section that
+  picks the harness agent, a subagent driven by this file, or the file's rules
+  applied by hand. Hand-maintained copy of
+  `catalog/agents/technical-writer.md`; the new test in
+  `scripts/catalog.test.mjs` fails when the two disagree.
+- `catalog/agents/technical-writer.md` — `Coverage` and the doc-sync sweep
+  aligned with `SKILL.md`: the copy is what a dispatched subagent receives, so
+  it must not ship a weaker version of a rule (same ADR threshold, same
+  setup/migration/configuration scope, `tables of contents` added to the
+  sweep). `Before editing` gains the no-user-channel case: stop and report
+  instead of guessing. The drift test also pins what a section comparison
+  cannot see — no repository-internal path, a resolvable skill pointer, and
+  the link from `SKILL.md` to the copy — each verified to fail when broken.
+  `npx skills add` copies a skill's whole directory, confirmed against a local
+  source and against the published `plan-diagram`, so the copy really reaches
+  a standalone install.
+- The copy can no longer ship a weaker rule than `SKILL.md` silently. The test
+  compares the two files' `Coverage` lists byte for byte and their doc-sync
+  sweeps as sets, so the divergence this pass found — a weaker ADR threshold,
+  no `tables of contents` — cannot come back. `SKILL.md`'s `Coverage` bullets
+  now match the agent's word for word, and its sweep says `environment
+  variables` rather than `env vars`. Both checks verified failing in isolation
+  from the older section comparison.
+
+### Fixed
+
+- `README.md` claimed "all nine" and "nine authored skills" while `skills/`
+  has held ten since `plan-diagram` landed.
+
 ## [2.0.0] — 2026-10-29
 
 ### Added

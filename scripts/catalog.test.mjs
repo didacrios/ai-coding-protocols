@@ -73,6 +73,114 @@ test("catalog loads eight agents and two workflows", () => {
   assert.equal(catalog.commands.get("full").workflow, "full-development")
 })
 
+// `skills/documentation` ships a portable copy of the technical-writer contract
+// so a standalone install keeps the docs-only rules. The copy is edited by hand
+// (a generator would couple skills/ to catalog/); this test is what stops the
+// two from drifting. "Load the documentation skill first" is the one section
+// the copy deliberately omits: it would point a standalone install at nothing.
+const portableAgentOmittedSections = new Set(["Load the documentation skill first"])
+
+function markdownSections(text) {
+  const sections = new Map()
+  let name = null
+  let body = []
+  for (const line of text.replace(/^---\n[\s\S]*?\n---\n/, "").split("\n")) {
+    const heading = /^## (.+?)\s*$/.exec(line)
+    if (heading) {
+      if (name !== null) sections.set(name, body.join("\n").trim())
+      name = heading[1]
+      body = []
+      continue
+    }
+    if (name !== null) body.push(line)
+  }
+  if (name !== null) sections.set(name, body.join("\n").trim())
+  return sections
+}
+
+// The doc-sync sweep is one sentence per file, and the two sentences order the
+// surfaces differently. Compare the surfaces, not the sentence.
+function sweepSurfaces(text) {
+  const found = /stale together:\s*([^.]*)\./.exec(text ?? "")
+  assert.ok(found, "no 'stale together:' sweep list found")
+  return found[1]
+    .split(/,|\band\b/)
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean)
+    .sort()
+}
+
+test("documentation skill ships a portable copy of the technical-writer contract", () => {
+  const agentPath = join(catalogDir, "agents", "technical-writer.md")
+  const copyPath = join(repoRoot, "skills", "documentation", "agents", "technical-writer.md")
+  assert.ok(
+    existsSync(copyPath),
+    `${copyPath} is missing: the documentation skill must install with the technical-writer contract`,
+  )
+
+  const copy = readFileSync(copyPath, "utf8")
+  assert.doesNotMatch(copy, /^---\n/, "the portable copy must not carry harness frontmatter")
+
+  const source = markdownSections(readFileSync(agentPath, "utf8"))
+  const shipped = markdownSections(copy)
+  const expected = [...source.keys()].filter((key) => !portableAgentOmittedSections.has(key))
+
+  assert.deepEqual(
+    [...shipped.keys()],
+    expected,
+    "the portable copy must carry every contract section of the catalog agent, in order",
+  )
+
+  for (const key of expected) {
+    assert.equal(
+      shipped.get(key),
+      source.get(key),
+      `section "${key}" drifted: edit catalog/agents/technical-writer.md and mirror it in ${copyPath}`,
+    )
+  }
+
+  // The preamble sits before the first `## `, so the section comparison above
+  // cannot see it. Pin what matters there instead of a third copy of the prose:
+  // no repository-internal path (ADR 0001) and a pointer that resolves after
+  // installation.
+  assert.doesNotMatch(
+    copy,
+    /catalog\/|blueprints\//,
+    "the portable copy must not reference a repository-internal path",
+  )
+  assert.match(
+    copy,
+    /documentation\/SKILL\.md/,
+    "the portable copy must point at the skill it belongs to, or a dispatched subagent cannot find the process",
+  )
+
+  const skillPath = join(repoRoot, "skills", "documentation", "SKILL.md")
+  const skillText = readFileSync(skillPath, "utf8")
+  assert.match(
+    skillText,
+    /\(\.\/agents\/technical-writer\.md\)/,
+    `${skillPath} must link the portable copy, or nothing loads it`,
+  )
+
+  // ADR 0004: a rule that belongs to both files "has to be edited once at the
+  // canonical source and mirrored; the test catches a missing mirror". These
+  // are those rules. Coverage is compared byte for byte; the sweep as a set,
+  // because the two sentences order the surfaces differently.
+  const skillSections = markdownSections(skillText)
+  const skillCoverage = skillSections.get("Coverage: when the change is a feature")
+  assert.ok(skillCoverage, "SKILL.md lost its Coverage section")
+  assert.equal(
+    shipped.get("Coverage (when the change is a feature)"),
+    skillCoverage,
+    "the copy's Coverage list must read exactly like SKILL.md's — a subagent that receives only the copy must be told the same thing",
+  )
+  assert.deepEqual(
+    sweepSurfaces(shipped.get("Hard rules")),
+    sweepSurfaces(skillSections.get("Process")),
+    "the doc-sync sweep must cover the same surfaces in the copy and in SKILL.md",
+  )
+})
+
 test("specifier is the planner; lite workflow is plan then implement", () => {
   const catalog = loadCatalog(catalogDir)
   const lite = catalog.workflows.get("lite-development")
