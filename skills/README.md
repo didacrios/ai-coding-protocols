@@ -35,7 +35,7 @@ into the same `.agents/skills/` root the CLI uses.
 | [`php-standard`](./php-standard/SKILL.md) | PHP 8.2+ and PHPUnit standards: `strict_types`, PSR-12/PSR-4, value objects, test-first. |
 | [`code-review`](./code-review/SKILL.md) | Emoji-tagged review findings that separate blocking bugs from advisory nits, each with a fix. |
 | [`refactor`](./refactor/SKILL.md) | Behavior-preserving refactoring: trace, green tests, one method per step. |
-| [`documentation`](./documentation/SKILL.md) | Why-not-what comments and Diátaxis-shaped system docs. |
+| [`documentation`](./documentation/SKILL.md) | Why-not-what comments and Diátaxis-shaped system docs, with the placement and verification steps that keep them true. Ships the portable `technical-writer` contract for harnesses without a documentation agent. |
 | [`plan-initiative`](./plan-initiative/SKILL.md) | Turn a rough initiative into one scoped, outcome-oriented brief with explicit boundaries. |
 | [`plan-diagram`](./plan-diagram/SKILL.md) | Open a plan, spec, or issue with one coarse C4-shaped boxes-and-arrows diagram: files, classes, methods, policies, and the boundaries between them. |
 

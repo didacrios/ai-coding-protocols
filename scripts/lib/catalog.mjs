@@ -15,7 +15,7 @@ const AGENT_COMMAND_INVOKE = {
   reviewer: "Review this:",
   designer: "Design this:",
   developer: "Implement this approved task:",
-  "technical-writer": "Document this:",
+  "technical-writer": "Documentation task:",
   publisher: "Deliver this:",
   lead: "Coordinate this:",
 }

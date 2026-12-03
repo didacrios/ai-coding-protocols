@@ -73,7 +73,7 @@ same tree, and `npx skills check` / `update` work on either.
 ### Skills CLI
 
 ```bash
-npx skills add didacrios/ai-coding-protocols                              # all nine
+npx skills add didacrios/ai-coding-protocols                              # all ten
 npx skills add didacrios/ai-coding-protocols --skill recursive-exploration # one
 npx skills add didacrios/ai-coding-protocols --list                        # browse first
 ```
@@ -111,7 +111,7 @@ it after verifying the new tree.
 
 `skills.json` declares what is owned versus what is consumed:
 
-- **Own skills** live in `skills/` (nine authored skills). After this branch
+- **Own skills** live in `skills/` (ten authored skills). After this branch
   is pushed, install them with `npx skills add didacrios/ai-coding-protocols`.
   `template/` is a copy-from scaffold (`SKILL.template.md`), not a skill.
 - **Third-party dependencies** (`addyosmani/agent-skills`, `mattpocock/skills`,

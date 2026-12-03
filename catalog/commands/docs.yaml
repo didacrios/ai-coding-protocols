@@ -1,6 +1,6 @@
 id: docs
-description: "Write or update documentation."
+description: "Write, update, sync, or audit documentation — READMEs, guides, reference, ADRs, changelogs."
 agent: technical-writer
 subtask: true
 argument_hint: "<objective>"
-invoke: "Document this:"
+invoke: "Documentation task:"
